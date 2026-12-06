@@ -1,6 +1,6 @@
 # yt-outlier-radar
 
-A Temporal (TypeScript) demo that finds YouTube videos beating their own channel's average by 5–10×, and shows what durable execution saves you when things break halfway.
+A Temporal (TypeScript) demo that finds YouTube videos that beat their own channel's average 5 to 10 times over, and shows what durable execution saves you when things break halfway.
 
 The pipeline: search a niche → fetch video stats → fetch channel stats → rank outliers → ask an LLM why each top video worked → write a Markdown report.
 
@@ -11,7 +11,7 @@ The same pipeline ships twice: as a Temporal Workflow (`src/workflows.ts`) and a
 | Failure | Plain script | Temporal |
 |---|---|---|
 | YouTube `quotaExceeded` | crashes, you rerun tomorrow | a durable timer sleeps until the quota resets (midnight PT), then continues |
-| Worker dies mid-run (OOM, deploy, `kill -9`) | rerun from zero, every LLM call paid again | heartbeat timeout (5 s) detects it, only the interrupted call runs again |
+| Worker dies mid-run (OOM, deploy, `kill -9`) | rerun from zero, every LLM call paid again | the 5 s heartbeat timeout notices, and only the interrupted call runs again |
 | Flaky API (5xx, 429) | crash | retry policy with backoff |
 
 Result of one run on mock data (top 20, one quota hit, one crash on the 15th summary):
@@ -66,7 +66,7 @@ Search terms, time window and top N live in `src/input.ts`. The default niche is
 ## How it maps to Temporal
 
 - `src/workflows.ts`: the workflow. `proxyActivities` with retry policies, a heartbeat timeout on LLM calls, and a `sleep()` until quota reset on a typed `ApplicationFailure` (`QuotaExceeded`, non-retryable, retry delay in `details`).
-- `src/activities.ts`: every side effect: YouTube Data API, the LLM call, the call ledger and the crash switch.
+- `src/activities.ts`: all side effects (YouTube Data API, the LLM call, the call ledger, the crash switch).
 - `src/shared.ts`: pure ranking and report rendering, shared by the workflow and the script.
 
 ## Limits
