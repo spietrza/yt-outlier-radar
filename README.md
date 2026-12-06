@@ -14,12 +14,12 @@ The same pipeline ships twice: as a Temporal Workflow (`src/workflows.ts`) and a
 | Worker dies mid-run (OOM, deploy, `kill -9`) | rerun from zero, every LLM call paid again | heartbeat timeout (5 s) detects it, only the interrupted call runs again |
 | Flaky API (5xx, 429) | crash | retry policy with backoff |
 
-Result of one run on mock data (top 8, one quota hit, one crash on the 4th summary):
+Result of one run on mock data (top 20, one quota hit, one crash on the 15th summary):
 
 | mode | search calls | LLM calls | manual restarts |
 |---|---|---|---|
-| Temporal | 5 | 9 (8 + 1 interrupted) | 1 (the worker) |
-| plain script | 9 | 12 (4 wasted) | 2 (whole pipeline) |
+| Temporal | 5 | 21 (20 + 1 interrupted) | 1 (the worker) |
+| plain script | 9 | 35 (15 wasted) | 2 (whole pipeline) |
 
 The gap grows with the run: crash at item 40 of 50 and the script pays for 40 calls again, Temporal for one.
 
@@ -40,16 +40,16 @@ Three terminals:
 npm run reset && npm run server
 
 # 2: worker with both failure switches on
-CRASH_ON_SUMMARY=4 FAKE_QUOTA_EXCEEDED=1 npm run worker
+CRASH_ON_SUMMARY=15 FAKE_QUOTA_EXCEEDED=1 npm run worker
 
 # 3: start the workflow and wait for the report
 npm start
 ```
 
 1. The first search hits a fake `QuotaExceeded`. In the UI you see a `TimerStarted` event: the workflow waits 15 s instead of hammering the API.
-2. On the 4th LLM summary the worker exits with code 137, like an OOM kill. Terminal 3 keeps waiting.
+2. On the 15th LLM summary the worker exits with code 137, like an OOM kill. Terminal 3 keeps waiting.
 3. Run `npm run worker` again in terminal 2. The workflow resumes and repeats only the interrupted summary.
-4. Compare with the plain script: `CRASH_ON_SUMMARY=4 FAKE_QUOTA_EXCEEDED=1 npm run baseline`. Run it until it finishes. It dies on the quota, then on the crash, and starts over each time.
+4. Compare with the plain script: `CRASH_ON_SUMMARY=15 FAKE_QUOTA_EXCEEDED=1 npm run baseline`. Run it until it finishes. It dies on the quota, then on the crash, and starts over each time.
 5. `npm run stats`
 
 Each failure switch fires once (marker files in `.demo/`). `npm run reset` re-arms them.

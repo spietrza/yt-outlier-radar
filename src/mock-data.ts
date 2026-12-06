@@ -22,13 +22,21 @@ const TITLES = [
   'Dino Polska: zarząd obiecywał 300 sklepów, sprawdzamy',
   'sWIG80: ukryte perełki czy pułapki płynności',
   'KGHM a ceny miedzi: co pokazał ostatni kwartał',
+  'Orlen po fuzji: ile naprawdę zarabia na rafinerii',
+  'Pierwsze 10 tys. zł na giełdzie: plan krok po kroku',
+  'LPP i Sinsay: wzrost czy przegrzanie',
+  'Obligacje indeksowane inflacją: kiedy przestają się opłacać',
+  'Akcje banków przed obniżką stóp: co mówią wyniki',
+  'Text: wyniki kwartalne bez lukru',
+  'Dywidendowe pułapki: 4 spółki, które obcięły wypłatę',
+  'XTB vs mBank vs Bossa: prowizje policzone na serio',
 ];
 
 const ALL: Video[] = TITLES.map((title, i) => {
   const ch = CHANNELS[i % CHANNELS.length]!;
   const avg = ch.views / ch.videoCount;
   // Deterministic spread: some videos land far above their channel's average, most near it.
-  const multiplier = [0.6, 1.1, 7.4, 0.9, 2.3, 12.8, 1.4, 0.8, 4.1, 9.6, 1.0, 3.2][i]!;
+  const multiplier = [0.6, 1.1, 7.4, 0.9, 2.3, 12.8, 1.4, 0.8, 4.1, 9.6, 1.0, 3.2, 5.5, 0.7, 2.8, 1.6, 6.2, 0.5, 3.7, 1.9][i]!;
   return {
     id: `mock${String(i).padStart(3, '0')}`,
     title,
