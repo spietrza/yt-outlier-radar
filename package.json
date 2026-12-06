@@ -1,0 +1,34 @@
+{
+  "name": "yt-outlier-radar",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Temporal demo: radar of YouTube videos that outperform their channel average",
+  "scripts": {
+    "server": "mkdir -p .demo && temporal server start-dev --db-filename .demo/temporal.db",
+    "worker": "RADAR_MODE=temporal tsx src/worker.ts",
+    "start": "tsx src/start.ts",
+    "baseline": "RADAR_MODE=baseline tsx src/baseline.ts",
+    "stats": "tsx src/stats.ts",
+    "reset": "rm -rf .demo/calls.jsonl .demo/*.marker reports",
+    "test": "tsx --test src/*.test.ts",
+    "check-types": "tsc --noEmit"
+  },
+  "engines": {
+    "node": ">=24"
+  },
+  "dependencies": {
+    "@temporalio/activity": "^1.27.0",
+    "@temporalio/client": "^1.27.0",
+    "@temporalio/common": "^1.27.0",
+    "@temporalio/worker": "^1.27.0",
+    "@temporalio/workflow": "^1.27.0"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "tsx": "^4.23.15",
+    "typescript": "^7.0.2"
+  },
+  "license": "MIT",
+  "repository": "github:spietrza/yt-outlier-radar"
+}
